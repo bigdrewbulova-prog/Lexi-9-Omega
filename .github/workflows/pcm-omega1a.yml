@@ -1,4 +1,4 @@
-name: PCM-Ω1A controller tests
+name: PCM-Ω1A controller and RTL tests
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
       - "app/lib/pcm-controller.ts"
       - "tests/pcm-controller.test.mjs"
       - "docs/pcm_omega1a_*.md"
+      - "hardware/pcm_omega1a/**"
       - "package.json"
       - ".github/workflows/pcm-omega1a.yml"
   pull_request:
@@ -13,6 +14,7 @@ on:
       - "app/lib/pcm-controller.ts"
       - "tests/pcm-controller.test.mjs"
       - "docs/pcm_omega1a_*.md"
+      - "hardware/pcm_omega1a/**"
       - "package.json"
       - ".github/workflows/pcm-omega1a.yml"
 
@@ -29,3 +31,35 @@ jobs:
           node-version: "22.13.0"
       - name: Run PCM-Ω1A controller acceptance tests
         run: node --experimental-strip-types --test tests/pcm-controller.test.mjs
+
+  rtl-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+      - name: Compile PCM-Ω1A RTL
+        run: |
+          iverilog -g2012 -Wall             -s pcm_omega1a_tb             -o /tmp/pcm_omega1a_tb             hardware/pcm_omega1a/rtl/pcm_omega1a_bank_decoder.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_regs.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_top.sv             hardware/pcm_omega1a/tb/pcm_omega1a_tb.sv
+      - name: Run PCM-Ω1A RTL acceptance simulation
+        run: vvp /tmp/pcm_omega1a_tb
+
+  linux-uapi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke-compile PCM-Ω1A Linux UAPI
+        run: |
+          cat >/tmp/pcm_uapi_smoke.c <<'EOF'
+          #include "pcm_omega1a_uapi.h"
+          int main(void) {
+              struct pcm_omega1a_info info = {0};
+              struct pcm_omega1a_telemetry telemetry = {0};
+              info.abi_version = PCM_OMEGA1A_ABI_VERSION;
+              return (int)(info.abi_version + telemetry.ecc_correctable) - 1;
+          }
+          EOF
+          gcc -std=c11 -Wall -Wextra -Werror             -Ihardware/pcm_omega1a/linux             /tmp/pcm_uapi_smoke.c             -o /tmp/pcm_uapi_smoke
+          /tmp/pcm_uapi_smoke
