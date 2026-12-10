@@ -1,0 +1,31 @@
+name: PCM-Ω1A controller tests
+
+on:
+  push:
+    paths:
+      - "app/lib/pcm-controller.ts"
+      - "tests/pcm-controller.test.mjs"
+      - "docs/pcm_omega1a_*.md"
+      - "package.json"
+      - ".github/workflows/pcm-omega1a.yml"
+  pull_request:
+    paths:
+      - "app/lib/pcm-controller.ts"
+      - "tests/pcm-controller.test.mjs"
+      - "docs/pcm_omega1a_*.md"
+      - "package.json"
+      - ".github/workflows/pcm-omega1a.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  controller-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+      - name: Run PCM-Ω1A controller acceptance tests
+        run: node --experimental-strip-types --test tests/pcm-controller.test.mjs
