@@ -105,6 +105,7 @@ module pcm_omega1a_axil_tb;
             if (!aw_done || !w_done)
                 $fatal(1, "AXI-Lite write address/data handshake timeout");
 
+            bready = 1'b0;
             guard = 0;
             while (!bvalid && guard < 20) begin
                 @(posedge clk);
@@ -116,6 +117,11 @@ module pcm_omega1a_axil_tb;
 
             response = bresp;
             @(negedge clk);
+            bready = 1'b1;
+            @(posedge clk);
+            #1;
+            @(negedge clk);
+            bready      = 1'b0;
             auth_valid  = 1'b0;
             auth_action = 3'd0;
         end
@@ -149,6 +155,7 @@ module pcm_omega1a_axil_tb;
             if (!ar_done)
                 $fatal(1, "AXI-Lite read address handshake timeout");
 
+            rready = 1'b0;
             guard = 0;
             while (!rvalid && guard < 20) begin
                 @(posedge clk);
@@ -160,6 +167,12 @@ module pcm_omega1a_axil_tb;
 
             data     = rdata;
             response = rresp;
+            @(negedge clk);
+            rready = 1'b1;
+            @(posedge clk);
+            #1;
+            @(negedge clk);
+            rready = 1'b0;
         end
     endtask
 
@@ -172,10 +185,10 @@ module pcm_omega1a_axil_tb;
         wdata       = 32'd0;
         wstrb       = 4'hf;
         wvalid      = 1'b0;
-        bready      = 1'b1;
+        bready      = 1'b0;
         araddr      = 16'd0;
         arvalid     = 1'b0;
-        rready      = 1'b1;
+        rready      = 1'b0;
         auth_valid  = 1'b0;
         auth_action = 3'd0;
 
