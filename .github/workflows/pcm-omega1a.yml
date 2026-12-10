@@ -1,6 +1,7 @@
-name: PCM-Ω1A controller and RTL tests
+name: PCM-Ω1A controller, RTL, and Linux tests
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - "app/lib/pcm-controller.ts"
@@ -40,16 +41,32 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y iverilog
-      - name: Compile PCM-Ω1A RTL
+      - name: Compile controller RTL
         run: |
           iverilog -g2012 -Wall             -s pcm_omega1a_tb             -o /tmp/pcm_omega1a_tb             hardware/pcm_omega1a/rtl/pcm_omega1a_bank_decoder.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_regs.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_top.sv             hardware/pcm_omega1a/tb/pcm_omega1a_tb.sv
-      - name: Run PCM-Ω1A RTL acceptance simulation
+      - name: Run controller RTL simulation
         run: vvp /tmp/pcm_omega1a_tb
+      - name: Compile PCIe endpoint RTL
+        run: |
+          iverilog -g2012 -Wall             -s pcm_omega1a_pcie_tb             -o /tmp/pcm_omega1a_pcie_tb             hardware/pcm_omega1a/rtl/pcm_omega1a_bank_decoder.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_regs.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_top.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_pcie_endpoint.sv             hardware/pcm_omega1a/tb/pcm_omega1a_pcie_tb.sv
+      - name: Run PCIe endpoint RTL simulation
+        run: vvp /tmp/pcm_omega1a_pcie_tb
 
-  linux-uapi:
+  linux-userspace:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Compile PCM-Ω1A userspace utility
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror             -Ihardware/pcm_omega1a/linux             hardware/pcm_omega1a/linux/pcm_omega1a_ctl.c             -o /tmp/pcm_omega1a_ctl
+      - name: Verify utility usage path
+        run: |
+          set +e
+          /tmp/pcm_omega1a_ctl >/tmp/usage.out 2>&1
+          rc=$?
+          set -e
+          cat /tmp/usage.out
+          test "$rc" -eq 2
       - name: Smoke-compile PCM-Ω1A Linux UAPI
         run: |
           cat >/tmp/pcm_uapi_smoke.c <<'EOF'
@@ -63,3 +80,17 @@ jobs:
           EOF
           gcc -std=c11 -Wall -Wextra -Werror             -Ihardware/pcm_omega1a/linux             /tmp/pcm_uapi_smoke.c             -o /tmp/pcm_uapi_smoke
           /tmp/pcm_uapi_smoke
+
+  linux-kernel-module:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install kernel headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential linux-headers-generic
+      - name: Build PCM-Ω1A PCI probe module
+        run: |
+          KDIR="$(ls -d /usr/src/linux-headers-*-generic | sort -V | tail -1)"
+          test -n "$KDIR"
+          make -C "$KDIR" M="$PWD/hardware/pcm_omega1a/linux" modules
