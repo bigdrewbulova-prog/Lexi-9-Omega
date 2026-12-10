@@ -89,7 +89,6 @@ module pcm_omega1a_axil_tb;
 
             while ((!aw_done || !w_done) && guard < 20) begin
                 @(posedge clk);
-                #1;
                 if (awvalid && awready)
                     aw_done = 1'b1;
                 if (wvalid && wready)
@@ -143,7 +142,6 @@ module pcm_omega1a_axil_tb;
 
             while (!ar_done && guard < 20) begin
                 @(posedge clk);
-                #1;
                 if (arvalid && arready)
                     ar_done = 1'b1;
                 @(negedge clk);
