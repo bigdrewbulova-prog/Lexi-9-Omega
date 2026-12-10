@@ -1,0 +1,26 @@
+{
+  "target": "kcu105",
+  "vendor": "AMD",
+  "board": "KCU105 Evaluation Kit",
+  "device": "XCKU040-2FFVA1156E",
+  "vivado_part": "xcku040-ffva1156-2-e",
+  "pcie": {
+    "generation": 3,
+    "lanes": 8,
+    "reference_clock_mhz": 100,
+    "evt3_enabled_path": "BAR0 AXI4-Lite control only",
+    "bar2_memory_path": "disabled until EVT-4"
+  },
+  "host_control": {
+    "interface": "AXI4-Lite",
+    "data_width_bits": 32,
+    "address_width_bits": 16,
+    "register_aperture_bytes": 65536
+  },
+  "truth_boundary": {
+    "bitstream_generated": false,
+    "timing_closed": false,
+    "physical_pcie_enumeration": false,
+    "linux_probe_on_board": false
+  }
+}
