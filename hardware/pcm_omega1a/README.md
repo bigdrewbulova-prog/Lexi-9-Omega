@@ -161,3 +161,20 @@ Those remain PCM-Ω1A-G1 hardware evidence requirements.
 ## Next phase
 
 EVT-3 should select a concrete FPGA board/PCIe hard-IP target, replace the placeholder PCI ID, implement the vendor adapter, produce a bitstream, and capture the first real Linux `lspci` + driver-probe evidence.
+
+
+## EVT-3 KCU105 reference target
+
+EVT-3 selects the AMD KCU105 / Kintex UltraScale XCKU040-2FFVA1156E as the first board-specific reference target.
+
+Added:
+
+- `rtl/pcm_omega1a_axil_control.sv` — 32-bit AXI4-Lite slave bridge for XDMA host control traffic.
+- `tb/pcm_omega1a_axil_tb.sv` — AXI4-Lite acceptance testbench.
+- `targets/kcu105/target.json` — machine-readable target manifest.
+- `targets/kcu105/README.md` — board-specific integration plan.
+- `targets/kcu105/vivado_preflight.tcl` — out-of-context Vivado synthesis preflight.
+
+EVT-3 enables only the BAR0 control plane. The BAR2 persistent-memory aperture remains disabled until a real endpoint enumerates reliably and the fail-closed Linux probe path has been verified on hardware.
+
+The next evidence gate is a Vivado synthesis/implementation result followed by a real KCU105 bitstream and host `lspci`/driver-probe capture.

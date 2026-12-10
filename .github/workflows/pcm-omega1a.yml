@@ -1,4 +1,4 @@
-name: PCM-Ω1A controller, RTL, and Linux tests
+name: PCM-Ω1A controller, RTL, Linux, and KCU105 tests
 
 on:
   workflow_dispatch:
@@ -41,16 +41,34 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y iverilog
+
       - name: Compile controller RTL
         run: |
           iverilog -g2012 -Wall             -s pcm_omega1a_tb             -o /tmp/pcm_omega1a_tb             hardware/pcm_omega1a/rtl/pcm_omega1a_bank_decoder.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_regs.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_top.sv             hardware/pcm_omega1a/tb/pcm_omega1a_tb.sv
       - name: Run controller RTL simulation
         run: vvp /tmp/pcm_omega1a_tb
-      - name: Compile PCIe endpoint RTL
+
+      - name: Compile normalized PCIe endpoint RTL
         run: |
           iverilog -g2012 -Wall             -s pcm_omega1a_pcie_tb             -o /tmp/pcm_omega1a_pcie_tb             hardware/pcm_omega1a/rtl/pcm_omega1a_bank_decoder.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_regs.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_top.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_pcie_endpoint.sv             hardware/pcm_omega1a/tb/pcm_omega1a_pcie_tb.sv
-      - name: Run PCIe endpoint RTL simulation
+      - name: Run normalized PCIe endpoint RTL simulation
         run: vvp /tmp/pcm_omega1a_pcie_tb
+
+      - name: Compile XDMA AXI4-Lite control bridge
+        run: |
+          iverilog -g2012 -Wall             -s pcm_omega1a_axil_tb             -o /tmp/pcm_omega1a_axil_tb             hardware/pcm_omega1a/rtl/pcm_omega1a_regs.sv             hardware/pcm_omega1a/rtl/pcm_omega1a_axil_control.sv             hardware/pcm_omega1a/tb/pcm_omega1a_axil_tb.sv
+      - name: Run XDMA AXI4-Lite control bridge simulation
+        run: vvp /tmp/pcm_omega1a_axil_tb
+
+  kcu105-target-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate KCU105 target manifest
+        run: |
+          python -m json.tool hardware/pcm_omega1a/targets/kcu105/target.json >/tmp/kcu105-target.json
+          grep -q '"vivado_part": "xcku040-ffva1156-2-e"' /tmp/kcu105-target.json
+          grep -q '"evt3_enabled_path": "BAR0 AXI4-Lite control only"' /tmp/kcu105-target.json
 
   linux-userspace:
     runs-on: ubuntu-latest
