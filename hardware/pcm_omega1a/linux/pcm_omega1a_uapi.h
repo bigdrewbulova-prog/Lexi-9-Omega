@@ -1,8 +1,17 @@
 #ifndef PCM_OMEGA1A_UAPI_H
 #define PCM_OMEGA1A_UAPI_H
 
+#ifdef __KERNEL__
+#include <linux/ioctl.h>
+#include <linux/types.h>
+typedef __u32 pcm_u32;
+typedef __u64 pcm_u64;
+#else
 #include <stdint.h>
 #include <sys/ioctl.h>
+typedef uint32_t pcm_u32;
+typedef uint64_t pcm_u64;
+#endif
 
 #define PCM_OMEGA1A_ABI_VERSION 1u
 #define PCM_OMEGA1A_IOC_MAGIC   'P'
@@ -22,32 +31,32 @@ enum pcm_omega1a_bank {
 };
 
 struct pcm_omega1a_info {
-    uint32_t abi_version;
-    uint32_t mode;
-    uint32_t journal_seq;
-    uint32_t reserved0;
-    uint64_t bank_size_bytes;
+    pcm_u32 abi_version;
+    pcm_u32 mode;
+    pcm_u32 journal_seq;
+    pcm_u32 reserved0;
+    pcm_u64 bank_size_bytes;
 };
 
 struct pcm_omega1a_mode_request {
-    uint32_t mode;
-    uint32_t approval_handle;
+    pcm_u32 mode;
+    pcm_u32 approval_handle;
 };
 
 struct pcm_omega1a_map_request {
-    uint32_t bank;
-    uint32_t approval_handle;
-    uint64_t offset;
-    uint64_t length;
+    pcm_u32 bank;
+    pcm_u32 approval_handle;
+    pcm_u64 offset;
+    pcm_u64 length;
 };
 
 struct pcm_omega1a_telemetry {
-    uint32_t temp_millic;
-    uint32_t voltage_mv;
-    uint32_t current_ma;
-    uint32_t ecc_correctable;
-    uint32_t ecc_uncorrectable;
-    uint32_t reserved0;
+    pcm_u32 temp_millic;
+    pcm_u32 voltage_mv;
+    pcm_u32 current_ma;
+    pcm_u32 ecc_correctable;
+    pcm_u32 ecc_uncorrectable;
+    pcm_u32 reserved0;
 };
 
 #define PCM_OMEGA1A_IOC_GET_INFO \
