@@ -1,0 +1,25 @@
+test_hierarchy_tokens_and_failure (test_sentry_transport.SentryTransportTest.test_hierarchy_tokens_and_failure) ... ok
+test_actual_counts (test_stream_integrity.StreamIntegrity.test_actual_counts) ... ok
+test_bad_count (test_stream_integrity.StreamIntegrity.test_bad_count) ... ok
+test_byte_limit (test_stream_integrity.StreamIntegrity.test_byte_limit) ... ok
+test_chat_contract (test_stream_integrity.StreamIntegrity.test_chat_contract) ... ok
+test_demo_baseline_fixed (test_stream_integrity.StreamIntegrity.test_demo_baseline_fixed) ... ok
+test_empty (test_stream_integrity.StreamIntegrity.test_empty) ... ok
+test_error_frame (test_stream_integrity.StreamIntegrity.test_error_frame) ... ok
+test_malformed (test_stream_integrity.StreamIntegrity.test_malformed) ... ok
+test_multiple_frames (test_stream_integrity.StreamIntegrity.test_multiple_frames) ... ok
+test_no_partial_commit (test_stream_integrity.StreamIntegrity.test_no_partial_commit) ... ok
+test_post_completion (test_stream_integrity.StreamIntegrity.test_post_completion) ... ok
+test_truncated (test_stream_integrity.StreamIntegrity.test_truncated) ... ok
+test_utf8 (test_stream_integrity.StreamIntegrity.test_utf8) ... ok
+test_whitespace_preserved (test_stream_integrity.StreamIntegrity.test_whitespace_preserved) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.019s
+
+OK
+642e29d221f4fe582cbf7bea34f51fa4a9433bbfc74df591ea2f60073bfd3425  app/services/ollama.py
+aef3a089362cf5aaea8a000fee4a8466702248e74ad5c3a1c97dad62bbbfd198  competition/trace_demo.py
+4c3f1c798e46f320095377ef2fe5ccf782b7f7f30815a1ac6cb16ea582b90c82  tests/test_sentry_transport.py
+614b8102ab1f034d59b71af09bf0e8b5de8a2a07637916084aaa6ec7d45c5522  tests/test_stream_integrity.py
+c016bf5abb4a0bb000812aa3331f237d3c7808cb08e36af9a29931758a18ccc4  competition/offline-results.json

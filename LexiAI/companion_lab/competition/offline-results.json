@@ -1,0 +1,47 @@
+{
+  "proof_mode": "offline synthetic fixture",
+  "sentry_flush_requested": false,
+  "sentry_ingestion_verified": false,
+  "expected_comparison": true,
+  "live_token_counts_available": false,
+  "results": [
+    {
+      "case": "baseline",
+      "provider": "offline fixture",
+      "model": null,
+      "run_id": "f35bff52-df87-49bc-a290-4e8a44aabdc8",
+      "input_tokens": null,
+      "output_tokens": null,
+      "model_ms": null,
+      "tool_ms": 0.012,
+      "valid": false,
+      "error": "ValueError",
+      "inference_api_cost_usd": null,
+      "cost_note": "No inference occurred.",
+      "frame_count": 2,
+      "wire_bytes": 157,
+      "reply_bytes": 156,
+      "reply_sha256": "fe2f06992d24af9b07d69d91da9afa2420f954cca315ca64e34e191be174f4fd",
+      "total_ms": 0.146
+    },
+    {
+      "case": "fixed",
+      "provider": "offline fixture",
+      "model": null,
+      "run_id": "4e69c418-8cae-45d9-8e8d-f4644f3c5024",
+      "input_tokens": null,
+      "output_tokens": null,
+      "model_ms": null,
+      "tool_ms": 0.005,
+      "valid": true,
+      "error": null,
+      "inference_api_cost_usd": null,
+      "cost_note": "No inference occurred.",
+      "frame_count": 2,
+      "wire_bytes": 157,
+      "reply_bytes": 19,
+      "reply_sha256": "c0b384fd6ad52c5191cfb667098d85ace985951d2c9e3f1423996658ea320525",
+      "total_ms": 0.044
+    }
+  ]
+}
