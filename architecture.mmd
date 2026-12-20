@@ -1,10 +1,7 @@
 flowchart TD
-    A["PLE evaluator"] --> B["WebSocket task bridge"]
-    B --> C["Planner: inspect and plan"]
-    C --> D["Worker: create deliverables"]
-    D --> E["Verifier: inspect results"]
-    E -->|"Gaps and time available"| D
-    E -->|"Finish"| B
-    C -.-> F["Sponsored model endpoint"]
-    D -.-> F
-    E -.-> F
+  T[PLE task via WebSocket] --> P[Planner: list/read/units]
+  P --> W[Worker: shell/files/MCP/units]
+  W --> V[Fresh model reviewer: list/read/units]
+  V -->|gaps and time remains| W
+  V -->|pass or deadline| D[Final summary and deliverables]
+  D --> G[Official external grader]

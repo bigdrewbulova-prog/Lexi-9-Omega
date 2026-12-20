@@ -144,7 +144,7 @@ class Session:
         if not isinstance(msg, dict):
           print(
               "taskbridge: skipped a frame that is not a JSON object:"
-              f" {str(frame)[:200]!r}",
+              "",
               file=sys.stderr,
               flush=True,
           )
@@ -166,7 +166,7 @@ class Session:
     except Exception as exc:  # pylint: disable=broad-exception-caught
       print(
           "taskbridge: stopped reading the evaluator's messages:"
-          f" {type(exc).__name__}: {exc}",
+          f" {type(exc).__name__}",
           file=sys.stderr,
           flush=True,
       )
@@ -599,7 +599,7 @@ async def _session(ws: Any, handler: Any) -> None:
       })
     elif not isinstance(exc, Cancelled):
       print(
-          f"harness error: {type(exc).__name__}: {exc}",
+          f"harness error: {type(exc).__name__}",
           file=sys.stderr,
           flush=True,
       )
@@ -607,7 +607,7 @@ async def _session(ws: Any, handler: Any) -> None:
         # a summary written before the failure still reaches the graders, who
         # read the final message
         await session.log(
-            f"harness error after its summary: {type(exc).__name__}: {exc}"[
+            f"harness error after its summary: {type(exc).__name__}"[
                 :2000
             ]
         )
@@ -616,7 +616,7 @@ async def _session(ws: Any, handler: Any) -> None:
         )
       else:
         await session.send(
-            {"type": "error", "message": f"{type(exc).__name__}: {exc}"[:2000]}
+            {"type": "error", "message": f"{type(exc).__name__}"}
         )
     else:
       # The evaluator closes the socket 10 s after cancel: give the handler 2 s

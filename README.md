@@ -1,49 +1,19 @@
-# plan-verify: planner, worker, and verifier on Claude Opus 5.5
+# Lexi-9-OMEGA: Evidence-Guided Engineering Agent
 
-Builds on [`minimal`](../minimal/) by running the same agent loop across three
-distinct roles (planner, worker, and verifier) in separate conversations using
-`google-cloud/claude-opus-5-5`. Run `diff -u ../minimal/serve.py serve.py` to
-see the exact changes from `minimal`.
+Aurelian Systems / Andrew Q. Westrum. Adapted from Google's Apache-2.0 plan-verify starter, upstream kit snapshot `5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2`; recovered harness parent `cbe8274b2c907322ee6aed95ddf324b50e78b9fc` (not the unavailable December 8 commit).
 
-## How it works
+**Candidate, not a finished contest entry.** No official dev tasks or cloud model requests were run for this revision. Do not submit until the official checks and generated artifacts pass.
 
-`agent()` wraps `minimal`'s tool-calling loop (including backoff retries and
-context-overflow trimming) as a reusable function that takes a message history,
-a tool list, and a step deadline. `solve()` calls it across three stages:
+## Design
 
-1. The planner (`bash`, `read_file`) explores the project files and writes a
-   structured plan covering each required deliverable, its path and format, the
-   engineering method, and how to verify the result.
-2. The worker (`bash`, `read_file`, `write_file`) takes the task instruction and the planner's plan, produces the deliverables, and writes the summary used as `final_message`.
-3. The verifier (`bash`, `read_file`) starts a fresh conversation containing
-   only the task instruction, the plan, and the worker's summary (without the
-   worker's intermediate reasoning). It inspects the generated deliverables and
-   replies either `PASS` or a numbered list of issues. Any issues are fed back
-   into the worker's conversation for a fix round (up to two verify-and-fix
-   rounds total).
+One declared model, three stages: planner, worker, reviewer. The worker uses the PLE task bridge for shell, file and task-local MCP calls. Planner/reviewer can list and read task files with fixed commands and convert compatible units, but cannot directly write or execute arbitrary shell code. This makes review less powerful for complex binary/engineering outputs; inability to verify must be reported. The review is another model conversation, not an independent professional or deterministic PLE grader.
 
-### Time budget allocation
+The task-specific output is produced in the evaluator's task container. `engineering_checks.py` implements bounded Decimal-based unit conversion, including squared and cubed lengths. The harness does not access dev-set graders or reference artifacts. Logs use fixed progress messages and exception class names, not task content. The supplied bridge retains upstream protocol behavior; evaluator-managed trajectories are not a harness persistence mechanism. No external telemetry.
 
-| Step | Wraps up when |
-|---|---|
-| Planner | 10% of total task time is used (`PLAN_SHARE`) |
-| Worker | 25% of total task time remains (`CHECK_SHARE`) |
-| Verifier | 12.5% of total task time remains |
-| Fix round | 4 minutes remain (`WRAP_UP_SEC`) |
+`submission.yaml` declares `google-cloud/claude-opus-5-5`. Credentials are supplied by the evaluator or by the local proxy environment. Ollama can be used for separate non-submission development runs, never to manufacture the required sponsored-model artifacts.
 
-A verification or fix step only starts if at least 2 minutes remain before its
-wrap-up deadline (`MIN_STEP_SEC`); otherwise it is skipped so the harness
-doesn't start a toolless turn. Each step's final wrap-up call gets up to 4
-minutes (`WRAP_UP_SEC`). Like `minimal`, this starter does not call task MCP
-servers, so `kit check` prints a warning at the `mcp` stage.
+## Validation
 
-| File | Purpose |
-|---|---|
-| `serve.py` | Multi-role loop, time budgeting, and role prompts |
-| `taskbridge.py` | Serve protocol implementation (shared across Python samples) |
-| `requirements.txt` | Pinned `openai` and `websockets` dependencies |
-| `submission.yaml` | Model declaration, build command, and server startup command |
+`python test_regressions.py` runs offline tests. If OpenAI SDK import is unavailable, it explicitly uses a stub only for tests; production `serve.py` still requires the pinned SDK. The synthetic loopback test checks actual file bytes and protocol framing using a scripted handler, not an AI response. Run the official kit's validate, build, check, eval, artifacts, and final readiness check on the same committed harness.
 
-## Customizing
-
-You can switch `model_api` in `submission.yaml` to any model in [`docs/models.md`](../../docs/models.md). The code reads `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `MODEL_NAME`, and `MAX_OUTPUT_TOKENS` (default `32000`, configurable under `env:`). Role prompts (`PLANNER`, `WORKER`, `VERIFIER`) and time-share constants live at the top of `serve.py`.
+Review the official requirements at https://ple-bench.com/competition/agents and the upstream repository at https://github.com/google-research/ple before running. Keep credentials and evidence logs outside this repository. Never manually edit `artifacts/`. No physical engineering certification or measured PLE score is claimed.
