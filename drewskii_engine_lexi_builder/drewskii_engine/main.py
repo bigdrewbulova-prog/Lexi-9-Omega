@@ -53,6 +53,7 @@ Commands:
   model [name]                 Profile: Lexi.PHYS | Drewskii.Engine | CORTANA-PHYS
   cortana status|mint|keys|models|invent|ask   CORTANA-PHYS model layer
   skills                       Show the Lexi skill catalog
+  self-knowledge               Inspect declared skills and source evidence
   prototype                    Show the user-space to official app path
   documentary                  Show the LEXI-9-OMEGA documentary map (docs)
   documentary-map              Export documentary map → MD/JSON/HTML
@@ -323,6 +324,11 @@ def main() -> None:
 
         elif command == "skills":
             print(read_json_file(SKILLS_PATH, "Skills"))
+
+        elif command == "self-knowledge":
+            from self_knowledge import build_snapshot
+
+            print(json.dumps(build_snapshot(), indent=2, sort_keys=True))
 
         elif command == "prototype":
             print(read_text_file(PROTOTYPE_PATH, "Prototype path"))

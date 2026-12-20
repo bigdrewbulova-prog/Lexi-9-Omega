@@ -110,6 +110,19 @@
         "micro-fracture heatmap",
         "blueprint documentation"
       ]
+    },
+    {
+      "id": "self_knowledge_inventory",
+      "name": "Self-Knowledge Inventory and Drift Review",
+      "status": "prototype",
+      "command": "self-knowledge",
+      "boundary": "read-only source inventory; no runtime or release approval",
+      "outputs": [
+        "declared skill catalog",
+        "component source fingerprints",
+        "declared roadmap",
+        "source drift"
+      ]
     }
   ]
 }
