@@ -23,3 +23,8 @@ jobs:
         run: |
           python3 --version
           python3 -m unittest discover -s drewskii_engine_lexi_builder/drewskii_engine/tests -p 'test_*knowledge*.py' -v
+      - name: Select next bounded Athena development proposal
+        run: |
+          python3 drewskii_engine_lexi_builder/drewskii_engine/athena_decision.py --focused-ci passed --parent-review unknown --nova-consumer unknown --security-review unknown > "$RUNNER_TEMP/athena-decision.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["execution_authorized"] is False and d["release_authorized"] is False and d["execution_mode"]=="proposal_only"; print("Athena decision:", d["selected_task"])' "$RUNNER_TEMP/athena-decision.json"
+          cat "$RUNNER_TEMP/athena-decision.json"
