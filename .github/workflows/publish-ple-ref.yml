@@ -1,0 +1,35 @@
+name: Publish the hardened PLE Git reference
+on:
+  push:
+    branches: [ple-judge-access-aecdb7be]
+    paths: ['hardened.bundle', '.github/workflows/publish-ple-ref.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'bigdrewbulova-prog/Lexi-9-Omega'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify original objects and create the judge branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          expected=aecdb7be0f1a6a6702443d720a66c4e2a8c525d6
+          repo=https://github.com/bigdrewbulova-prog/Lexi-9-Omega.git
+          target=refs/heads/ple/hardened-aecdb7be
+          git init -q --bare source.git
+          git -C source.git fetch -q --depth=1 --no-tags "$repo" "$GITHUB_SHA"
+          git -C source.git show FETCH_HEAD:hardened.bundle > hardened.bundle
+          echo '3f5310f38d7fe241903cdabdf964206a7db5751aa768f1b52a754a2a7b475478  hardened.bundle' | sha256sum -c -
+          git clone -q --bare -b main ./hardened.bundle candidate.git
+          test "$(git -C candidate.git rev-parse HEAD)" = "$expected"
+          git -C candidate.git fsck --full --strict
+          current=$(git ls-remote --refs "$repo" "$target" | cut -f1)
+          if [ "$current" = "$expected" ]; then exit 0; fi
+          test -z "$current"
+          git -C candidate.git -c credential.helper='!gh auth git-credential' push --force-with-lease="$target:" "$repo" "$expected:$target"
